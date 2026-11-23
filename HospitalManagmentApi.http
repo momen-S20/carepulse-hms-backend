@@ -1,0 +1,84 @@
+@baseUrl = http://localhost:5279
+
+### إضافة مريض جديد
+POST {{baseUrl}}/api/Patients
+Content-Type: application/json
+
+{
+  "fullName": "أحمد محمود",
+  "dateOfBirth": "1995-04-12T00:00:00",
+  "phoneNumber": "0599000000",
+  "medicalNotes": "ألم متكرر في الصدر وضيق خفيف في التنفس عند المجهود"
+}
+
+### جلب كل المرضى
+GET {{baseUrl}}/api/Patients
+
+### تحليل حالة المريض عبر خدمة الذكاء الاصطناعي
+POST {{baseUrl}}/api/Patients/1/triage?reason=فحص قلبي عاجل
+
+### إضافة طبيب جديد
+POST {{baseUrl}}/api/Doctors
+Content-Type: application/json
+
+{
+  "fullName": "د. سامي حسن",
+  "specialty": "Cardiology",
+  "phoneNumber": "0598111222"
+}
+
+### جلب كل الأطباء
+GET {{baseUrl}}/api/Doctors
+
+### حجز موعد جديد للمريض 1 مع الطبيب 1
+POST {{baseUrl}}/api/Appointments
+Content-Type: application/json
+
+{
+  "appointmentDate": "2026-11-25T10:00:00",
+  "status": "Scheduled",
+  "reason": "متابعة ألم الصدر وتخطيط القلب",
+  "patientId": 1,
+  "doctorId": 1
+}
+
+### جلب كل المواعيد
+GET {{baseUrl}}/api/Appointments
+
+### تحليل حالة المريض بناءً على الموعد رقم 1
+POST {{baseUrl}}/api/Appointments/1/triage
+
+### تحديث حالة الموعد رقم 1 إلى Completed
+PATCH {{baseUrl}}/api/Appointments/1/status
+Content-Type: application/json
+
+{
+  "status": "Completed"
+}
+### جلب موعد محدد بالـ ID
+GET {{baseUrl}}/api/Appointments/1
+
+### فلترة المواعيد حسب الحالة والطبيب
+GET {{baseUrl}}/api/Appointments?status=Completed&doctorId=1
+
+### حذف موعد محدد بالـ ID (انتبه قبل التنفيذ إذا كنت تحتاجه)
+DELETE {{baseUrl}}/api/Appointments/999
+
+### جلب مريض محدد مع مواعيده
+GET {{baseUrl}}/api/Patients/1
+
+### البحث عن مريض بالاسم
+GET {{baseUrl}}/api/Patients?search=أحمد
+
+### جلب طبيب محدد مع مواعيده
+GET {{baseUrl}}/api/Doctors/1
+
+### فلترة الأطباء حسب التخصص
+GET {{baseUrl}}/api/Doctors?specialty=Cardiology
+### اختبار التحقق من حالة موعد غير صالحة (المتوقع: 400 Bad Request)
+PATCH {{baseUrl}}/api/Appointments/1/status
+Content-Type: application/json
+
+{
+  "status": "InvalidStatus"
+}
