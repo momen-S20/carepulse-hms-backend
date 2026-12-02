@@ -1,14 +1,53 @@
 using HospitalManagmentApi.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace HospitalManagmentApi.Data;
 
 public static class DbSeeder
 {
-    public static async Task SeedAsync(HospitalDbContext context)
+    public static readonly string[] Roles = ["Admin", "Doctor", "Patient"];
+
+    public const string DemoEmail = "demo@carepulse.local";
+    public const string DemoPassword = "DemoUser123";
+
+    public static async Task SeedAsync(IServiceProvider services)
     {
+        using var scope = services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<HospitalDbContext>();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
         await context.Database.MigrateAsync();
 
+        // 1. تهيئة الأدوار الأساسية (Roles)
+        foreach (var role in Roles)
+        {
+            if (!await roleManager.RoleExistsAsync(role))
+            {
+                await roleManager.CreateAsync(new IdentityRole(role));
+            }
+        }
+
+        // 1.1 تهيئة حساب العرض التجريبي (Demo User)
+        var existingDemoUser = await userManager.FindByEmailAsync(DemoEmail);
+        if (existingDemoUser == null)
+        {
+            var demoUser = new ApplicationUser
+            {
+                UserName = DemoEmail,
+                Email = DemoEmail,
+                EmailConfirmed = true
+            };
+
+            var createResult = await userManager.CreateAsync(demoUser, DemoPassword);
+            if (createResult.Succeeded && await roleManager.RoleExistsAsync("Doctor"))
+            {
+                await userManager.AddToRoleAsync(demoUser, "Doctor");
+            }
+        }
+
+        // 2. تهيئة الأطباء كما هي
         var desiredDoctors = new List<Doctor>
         {
             new() { FullName = "د. سامي حسن", Specialty = "Cardiology", PhoneNumber = "0598111222" },
@@ -27,6 +66,7 @@ public static class DbSeeder
         }
         await context.SaveChangesAsync();
 
+        // 3. تهيئة المرضى كما هي
         var desiredPatients = new List<Patient>
         {
             new()
@@ -69,6 +109,7 @@ public static class DbSeeder
         }
         await context.SaveChangesAsync();
 
+        // 4. تهيئة المواعيد كما هي
         var cardiologyDoc = await context.Doctors.FirstOrDefaultAsync(d => d.Specialty == "Cardiology");
         var neurologyDoc = await context.Doctors.FirstOrDefaultAsync(d => d.Specialty == "Neurology");
         var orthopedicsDoc = await context.Doctors.FirstOrDefaultAsync(d => d.Specialty == "Orthopedics");

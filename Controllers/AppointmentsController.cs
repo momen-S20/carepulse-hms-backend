@@ -1,14 +1,16 @@
 using HospitalManagmentApi.Data;
+using HospitalManagmentApi.DTOs;
 using HospitalManagmentApi.Models;
 using HospitalManagmentApi.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using HospitalManagmentApi.DTOs;
-namespace HospitalManagmentApi.Controllers;
 
+namespace HospitalManagmentApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class AppointmentsController : ControllerBase
 {
     private static readonly HashSet<string> AllowedStatuses = new(StringComparer.OrdinalIgnoreCase)
@@ -28,6 +30,7 @@ public class AppointmentsController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin,Doctor,Patient")]
     public async Task<ActionResult<IEnumerable<object>>> GetAppointments(
         [FromQuery] string? status,
         [FromQuery] int? doctorId,
@@ -81,6 +84,7 @@ public class AppointmentsController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [Authorize(Roles = "Admin,Doctor,Patient")]
     public async Task<ActionResult<object>> GetAppointmentById(int id, CancellationToken cancellationToken)
     {
         var appointment = await _context.Appointments
@@ -108,6 +112,7 @@ public class AppointmentsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin,Doctor,Patient")]
     public async Task<ActionResult<object>> CreateAppointment(
         CreateAppointmentDto dto,
         CancellationToken cancellationToken)
@@ -168,6 +173,7 @@ public class AppointmentsController : ControllerBase
     }
 
     [HttpPatch("{id:int}/status")]
+    [Authorize(Roles = "Admin,Doctor")]
     public async Task<ActionResult<object>> UpdateAppointmentStatus(
         int id,
         UpdateAppointmentStatusDto dto,
@@ -200,6 +206,7 @@ public class AppointmentsController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteAppointment(int id, CancellationToken cancellationToken)
     {
         var appointment = await _context.Appointments
@@ -215,6 +222,7 @@ public class AppointmentsController : ControllerBase
     }
 
     [HttpPost("{id:int}/triage")]
+    [Authorize(Roles = "Admin,Doctor")]
     public async Task<ActionResult<MedicalTriageResult>> TriageAppointment(
         int id,
         CancellationToken cancellationToken)

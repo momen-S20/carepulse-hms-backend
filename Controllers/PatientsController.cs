@@ -1,13 +1,15 @@
 using HospitalManagmentApi.Data;
+using HospitalManagmentApi.DTOs;
 using HospitalManagmentApi.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using HospitalManagmentApi.DTOs;
-namespace HospitalManagmentApi.Controllers;
 
+namespace HospitalManagmentApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class PatientsController : ControllerBase
 {
     private readonly HospitalDbContext _context;
@@ -18,6 +20,7 @@ public class PatientsController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin,Doctor")]
     public async Task<ActionResult<IEnumerable<object>>> GetPatients(
         [FromQuery] string? search,
         CancellationToken cancellationToken)
@@ -47,6 +50,7 @@ public class PatientsController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [Authorize(Roles = "Admin,Doctor,Patient")]
     public async Task<ActionResult<object>> GetPatientById(int id, CancellationToken cancellationToken)
     {
         var patient = await _context.Patients
@@ -80,6 +84,7 @@ public class PatientsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin,Doctor")]
     public async Task<ActionResult<object>> CreatePatient(
         CreatePatientDto dto,
         CancellationToken cancellationToken)
@@ -107,6 +112,7 @@ public class PatientsController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin,Doctor")]
     public async Task<ActionResult<object>> UpdatePatient(
         int id,
         UpdatePatientDto dto,
@@ -137,6 +143,7 @@ public class PatientsController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeletePatient(int id, CancellationToken cancellationToken)
     {
         var patient = await _context.Patients
