@@ -17,3 +17,6 @@
 ### 2. تطبيق Migrations وتشغيل قاعدة البيانات
 ```bash
 dotnet ef database update
+## المستودع المرتبط (Frontend)
+الواجهة الأمامية للنظام متوفرة في المستودع التالي:
+- [CarePulse HMS Frontend](https://github.com/momen-S20/carepulse-hms-frontend)
