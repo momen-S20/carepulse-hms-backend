@@ -1,4 +1,4 @@
-namespace HospitalManagmentApi.Models;
+namespace HospitalManagmentApi.Models; 
 
 public enum InvoiceStatus
 {
